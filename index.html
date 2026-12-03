@@ -633,17 +633,24 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:3rem
       return;
     }
     const condMap = {nuevo:'cond-nuevo',usado:'cond-usado',reacondicionado:'cond-reacondicionado'};
-    el.innerHTML = prods.map(p => `
+    el.innerHTML = prods.map(p => {
+      // imagen_url puede venir como URL simple o como arreglo JSON de hasta 5 fotos
+      // (así lo guarda el panel: getImagenesValue()). Sin parsearlo, un producto con
+      // varias fotos ponía el JSON crudo en src → imagen rota y caía al 📦. Mismo
+      // parseo defensivo que tienda.html y admin-productos.html.
+      let imgSrc = p.imagen_url || '';
+      if (imgSrc) { try { const arr = JSON.parse(imgSrc); if (Array.isArray(arr)) imgSrc = arr[0] || ''; } catch(e) {} }
+      return `
       <a href="tienda.html" class="store-card">
-        ${p.imagen_url ? `<img src="${esc(p.imagen_url)}" class="store-card-img" alt="${esc(p.nombre)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
-        <div class="store-card-img-ph" style="${p.imagen_url?'display:none':''}">📦</div>
+        ${imgSrc ? `<img src="${esc(imgSrc)}" class="store-card-img" alt="${esc(p.nombre)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        <div class="store-card-img-ph" style="${imgSrc?'display:none':''}">📦</div>
         <div class="store-card-body">
           <div class="store-card-cat">${esc(p.categoria_web||'')}</div>
           <div class="store-card-name">${esc(p.nombre)}</div>
           <span class="store-card-cond ${condMap[p.condicion]||''}">${esc(p.condicion||'')}</span>
           <div class="store-card-price">L.${parseFloat(p.precio).toLocaleString('es-HN')}</div>
         </div>
-      </a>`).join('');
+      </a>`; }).join('');
   } catch {
     el.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)"><a href="tienda.html" style="color:var(--accent)">Ver tienda →</a></div>';
   }

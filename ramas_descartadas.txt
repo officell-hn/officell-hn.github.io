@@ -82,3 +82,16 @@ origin/claude/jolly-noether-ykm27q   # 12-nov: "hardening(admin): escapar enums 
                                      # renderPedidos() escHtml(p.estado||'pendiente') en admin-productos.html;
                                      # seguimiento.html guarda typeof QRCode!=='undefined'; bitacora 12-nov en
                                      # MEJORAS_WEB.md y PROGRESO.md. Nada que juntar.
+
+# 03-dic-2026, revisada y descartada: rama de la PR #20 (rev. 19-nov) que YA FUE
+# MERGEADA A MAIN el 26-nov (squash). El guardia la lista en falso por squash-merge
+# + clon shallow (`git merge-tree HEAD rama` aborta con "refusing to merge unrelated
+# histories"). OJO: su admin-taller.html esta DESACTUALIZADO respecto a main (trae el
+# fallback viejo de API railway.app; main ya usa officell.duckdns.org), asi que
+# mergearla REGRESARIA la URL. Su unico aporte de codigo (guard de QRCode en
+# imprimir()/imprimirPlantilla()) YA esta en main. Sin PRs abiertas (gh api .../pulls = 0).
+origin/claude/jolly-noether-emcupv   # 19-nov (PR #20, mergeada 26-nov): "guard de QRCode en impresion
+                                     # del taller". En main: imprimir() usa qrPromise con guard typeof
+                                     # QRCode!=='undefined' + respaldo api.qrserver.com, e imprimirPlantilla()
+                                     # el mismo guard (admin-taller.html). Bitacora 19-nov ya en MEJORAS_WEB.md
+                                     # y PROGRESO.md. Nada que juntar; mergearla ademas regresaria la API URL.
