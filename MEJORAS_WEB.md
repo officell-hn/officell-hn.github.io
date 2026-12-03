@@ -3,7 +3,74 @@
 > 📌 **Pendientes de los tres proyectos:** `PENDIENTES.md` en el repo `officell-ia`
 > (https://github.com/officell-hn/officell-ia/blob/main/PENDIENTES.md) — fuente única.
 > Web no tiene pendientes abiertos: M1 y M2 quedaron cerrados el 13 y 17 de agosto.
-> Última revisión: 2026-11-26
+> Última revisión: 2026-12-03
+
+---
+
+## ✅ 2026-12-03 — Bug real: las fotos de productos destacados en el home no cargan si el producto tiene más de una imagen
+
+**Revisión semanal.** Barrido de los 7 archivos del alcance (`tienda.html`, `taller.html`,
+`seguimiento.html`, `index.html`, `admin-productos.html`, `admin-taller.html`,
+`admin-keyson.html`) + `config.js`, con auditoría cruzada públicas/paneles.
+
+### 🐞 Bug real corregido — `index.html`, sección de destacados del home
+
+El panel guarda la foto del producto en `imagen_url` de **dos** formas (ver `getImagenesValue()`
+en `admin-productos.html`): si el producto tiene **una** foto, es una URL simple; si tiene
+**varias** (hasta 5), es un **arreglo JSON** serializado (`["url1","url2",…]`). `tienda.html` y
+`admin-productos.html` ya **parsean** ese caso antes de pintar la imagen, pero el bloque de
+**productos destacados del home** (`index.html`) usaba `p.imagen_url` **crudo** como `src`:
+
+```js
+// ANTES                                          // DESPUÉS
+<img src="${esc(p.imagen_url)}" …>                 let imgSrc = p.imagen_url || '';
+                                                   if (imgSrc) { try { const arr = JSON.parse(imgSrc);
+                                                     if (Array.isArray(arr)) imgSrc = arr[0] || ''; } catch(e){} }
+                                                   <img src="${esc(imgSrc)}" …>
+```
+
+Resultado del bug: cualquier producto destacado con **más de una foto** ponía el texto JSON
+(`["https://…", …]`) dentro de `src` → imagen rota → saltaba el `onerror` y el cliente veía el
+📦 de marcador de posición **en la página principal**, justo donde entra la mayoría de las
+visitas. Como el panel permite hasta 5 fotos y los destacados suelen ser los productos mejor
+fotografiados, el home terminaba mostrando cajas vacías en vez del catálogo. Fix: mismo parseo
+defensivo probado que ya usan `tienda.html` (`renderProductos`/`renderCarrito`) y
+`admin-productos.html` — se toma la **primera** foto del arreglo; una URL simple pasa igual que
+antes; un JSON roto cae al `catch` y usa el valor crudo (comportamiento previo). El texto ya iba
+escapado con `esc()` y lo sigue estando.
+
+Verificado: `node --check` sobre el bloque `<script>` inline de `index.html` (0 errores) y
+`node verificar_ramas.js` limpio (exit 0).
+
+### 🌿 Mantenimiento de `verificar_ramas.js`
+
+El guardia avisaba en falso de **1 rama** (`emcupv`/19-nov) cuyo contenido **ya está en `main`**:
+es la rama de la **PR #20**, que el ciclo del 26-nov ya **mergeó a producción**. Mismo falso
+positivo de siempre (squash-merge + clon shallow → `git merge-tree HEAD rama` aborta con
+"refusing to merge unrelated histories"). **Importante:** esa rama **no** se debe mergear —
+su `admin-taller.html` trae el fallback viejo de API (`railway.app`) y **main ya usa**
+`officell.duckdns.org`, así que juntarla **regresaría** la URL. Su único aporte de código (guard
+de `QRCode` en `imprimir()`/`imprimirPlantilla()`) ya está en main. Registrada en
+`ramas_descartadas.txt` → el guardia vuelve a dar verde (exit 0). **0 PRs abiertas** de ciclos
+anteriores (`gh api .../pulls` = 0).
+
+### 🔎 Auditoría cruzada (sin hallazgos nuevos)
+
+- **Auth 100% JWT Bearer** (`Authorization: Bearer` + `sessionStorage oc_admin_jwt`) en los 3
+  paneles. **0 rastros de `x-admin-token`** (grep en todo el repo).
+- **0 `var()` CSS sin resolver** en ninguno de los 7 archivos (comprobado used-vs-defined; el
+  `var(--verde,#00A74A)` del botón de subida de `admin-productos` **tiene fallback**).
+- **Lecturas de arreglos del backend guardadas** (`Array.isArray`/`|| []`) en los 3 paneles y en
+  las públicas; `.length` nunca cae sobre algo posiblemente `undefined`.
+- **Texto del backend/usuario escapado** con `esc()`/`escHtml()` en todos los `innerHTML`
+  (mensajes de WhatsApp en `admin-keyson`, equipo/cliente/notas en `admin-taller`, nombre/descripción
+  en catálogo y checkout de `tienda.html`); todas las llamadas a `QRCode` con guard + respaldo externo.
+
+### 📭 Nota: buzón no legible este ciclo
+
+`COORDINACION_CLAUDE.md` (repo `officell-ia`) **no se pudo leer**: ese repo está fuera del alcance
+de GitHub de la sesión (403). Se deja constancia, igual que en los ciclos del 29-oct, 12-nov,
+19-nov y 26-nov.
 
 ---
 
