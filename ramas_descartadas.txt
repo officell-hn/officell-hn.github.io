@@ -95,3 +95,17 @@ origin/claude/jolly-noether-emcupv   # 19-nov (PR #20, mergeada 26-nov): "guard 
                                      # QRCode!=='undefined' + respaldo api.qrserver.com, e imprimirPlantilla()
                                      # el mismo guard (admin-taller.html). Bitacora 19-nov ya en MEJORAS_WEB.md
                                      # y PROGRESO.md. Nada que juntar; mergearla ademas regresaria la API URL.
+
+# 10-dic-2026, revisada y descartada: rama del ciclo del 26-nov (PR #21) que YA
+# FUE MERGEADA A MAIN el 26-nov (squash). El guardia la lista en falso por
+# squash-merge + clon shallow (`git merge-tree HEAD rama` aborta con "refusing to
+# merge unrelated histories"). Su contenido (reporte 26-nov en MEJORAS_WEB.md/
+# PROGRESO.md + descarte de `emcupv` en ramas_descartadas.txt) YA ESTA en main.
+# OJO: su index.html esta DESACTUALIZADO respecto a main — NO trae el parseo JSON
+# multi-imagen de destacados del home (bug arreglado el 03-dic), asi que mergearla
+# REGRESARIA index.html al 📦 roto. Sin PRs abiertas (gh api .../pulls = 0).
+origin/claude/jolly-noether-08ij1g   # PR #21 (mergeada 26-nov): "ciclo limpio + merge de PR #20".
+                                     # En main: reporte 26-nov en ambas bitacoras y descarte de
+                                     # emcupv ya presentes; main ademas tiene el fix multi-imagen
+                                     # del home (03-dic) que esta rama no tiene. Nada que juntar;
+                                     # mergearla regresaria index.html.

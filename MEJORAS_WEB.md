@@ -3,7 +3,64 @@
 > 📌 **Pendientes de los tres proyectos:** `PENDIENTES.md` en el repo `officell-ia`
 > (https://github.com/officell-hn/officell-ia/blob/main/PENDIENTES.md) — fuente única.
 > Web no tiene pendientes abiertos: M1 y M2 quedaron cerrados el 13 y 17 de agosto.
-> Última revisión: 2026-12-03
+> Última revisión: 2026-12-10
+
+---
+
+## ✅ 2026-12-10 — Ciclo limpio: sin bugs nuevos. Barrido completo de los 7 archivos + descarte de 1 rama stale
+
+**Revisión semanal.** Auditoría cruzada de los 7 archivos del alcance (`tienda.html`,
+`taller.html`, `seguimiento.html`, `index.html`, `admin-productos.html`,
+`admin-taller.html`, `admin-keyson.html`) + `config.js`. **0 bugs nuevos** — el código
+sigue sólido tras los arreglos acumulados de ciclos previos.
+
+### 🔎 Qué se verificó (0 hallazgos)
+
+- **Auth 100% JWT Bearer** en los tres paneles: `POST /admin/login` → `d.jwt` →
+  `sessionStorage oc_admin_jwt` → `Authorization: Bearer` vía `authHeaders()`.
+  **0 rastros de `x-admin-token`** en código (grep en todo el repo; solo aparece en
+  bitácoras como mecanismo ya eliminado). `apiFetch()` maneja `401` (alerta +
+  `doLogout()`) en productos/taller; keyson hace `logout()` en `401` en cada GET.
+  La subida a Cloudinary usa preset **unsigned** (sin secretos en el cliente).
+- **Lecturas del backend guardadas antes de `.length`/`.map`/`.filter`:** `|| []` o
+  `Array.isArray(...)` en los tres paneles (`d.productos||[]`, `d.pedidos||[]`,
+  `d.ordenes||[]`, `!Array.isArray(d.clientes)`, `!Array.isArray(d.mensajes)`) y en
+  las públicas (`Array.isArray(prodData.productos)`/`catData.categorias` en
+  `tienda.html`, `d.ok && Array.isArray(d.productos)` en `index.html`). El único
+  `d.servicios.map` sin guard previo (`taller.html`) queda **dentro de `try/catch`**
+  y degrada a "No se pudieron cargar los servicios" — no rompe la página.
+- **Texto del backend/usuario escapado con `esc()`/`escHtml()`** antes de ir a
+  `innerHTML`: `m.mensaje` (admin-keyson), `equipo`/`cliente_nombre`/`cliente_telefono`/
+  `notas` (admin-taller), `nombre`/`descripcion`/`categoria_web` (admin-productos,
+  tienda), `estado_desc`/`notas` (taller, seguimiento). La función canónica vive en
+  `config.js` y escapa también `'`.
+- **0 referencias DOM rotas:** cruzados por script todos los `getElementById('…')` y
+  `querySelector('#…')` estáticos contra los `id=` de cada archivo (tienda 30,
+  taller 6, seguimiento 3, index 6, admin-productos 49, admin-taller 49,
+  admin-keyson 17) → todos resuelven.
+- **0 `var()` CSS sin resolver:** chequeadas por script las variables usadas sin
+  fallback contra las definidas en cada `:root` → todas existen (`--verde` en
+  admin-productos lleva su fallback `#00A74A`).
+- **Todas las llamadas a `QRCode`** (tienda confirmación, seguimiento, recibos e
+  impresión del taller) con guard `typeof QRCode !== 'undefined'` + respaldo a
+  `api.qrserver.com` si la librería no cargó.
+
+### 🌿 Mantenimiento de `verificar_ramas.js` — 1 rama descartada
+
+El guardia avisaba en falso de **1 rama**: `origin/claude/jolly-noether-08ij1g`, que es
+la **rama de la PR #21** (el ciclo del 26-nov), **ya mergeada a `main` el 26-nov**
+(squash). Mismo falso positivo de siempre (squash-merge + clon shallow →
+`git merge-tree HEAD rama` aborta con "refusing to merge unrelated histories"). Su
+contenido (reporte 26-nov en ambas bitácoras + descarte de `emcupv`) **ya está en
+`main`**. **Importante:** esa rama **NO** se debe mergear — su `index.html` está
+desactualizado (no tiene el parseo JSON multi-imagen de destacados del home, bug
+arreglado el 03-dic), así que mergearla **regresaría** `index.html` al 📦 roto.
+Verificado leyendo `main`; registrada en `ramas_descartadas.txt` → guardia en verde
+(exit 0). **0 PRs abiertas** de ciclos anteriores (`gh api .../pulls` = 0).
+
+**Nota:** el buzón `COORDINACION_CLAUDE.md` (repo `officell-ia`) **no es legible** desde
+esta sesión (fuera del alcance de GitHub concedido a la sesión, 403; no hay `add_repo`).
+Queda sin revisar este ciclo.
 
 ---
 
