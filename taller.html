@@ -357,6 +357,25 @@ const API = (typeof OFFICELL_CONFIG !== 'undefined') ? OFFICELL_CONFIG.API : 'ht
 
 // esc() — definida en config.js (función canónica compartida)
 
+// CAP-1 (13-dic-2026): garantía con fecha exacta, calculada por el servidor con la fecha real
+// de entrega. Si el servidor todavía no la manda (o la orden no está entregada), no se muestra.
+function garantiaHTML(g){
+  if(!g || !g.entregado) return '';
+  let cuerpo;
+  if(Array.isArray(g.piezas) && g.piezas.length){
+    cuerpo = g.piezas.map(p => p.vigente
+      ? `✅ <b>${esc(p.nombre)}</b>: en garantía hasta el <b>${esc(p.hasta)}</b> (${esc(String(p.dias))} días)`
+      : `⌛ <b>${esc(p.nombre)}</b>: la garantía venció el ${esc(p.hasta)}`).join('<br>');
+  } else {
+    cuerpo = 'Consulta la garantía de esta reparación por WhatsApp.';
+  }
+  return `
+        <div class="notas-box">
+          <div class="notas-label">🛡️ Garantía OFFICELL · entregado el ${esc(g.entregado)}</div>
+          <div class="notas-text">${cuerpo}</div>
+        </div>`;
+}
+
 // ── Servicios ──────────────────────────────────────────────
 async function cargarServicios() {
   try {
@@ -457,6 +476,7 @@ async function buscarOrden() {
             <div class="dato-valor">${esc(o.fecha_estimada) || 'Por confirmar'}</div>
           </div>
         </div>
+        ${garantiaHTML(o.garantia)}
         ${o.notas ? `
         <div class="notas-box">
           <div class="notas-label">📝 Notas del técnico</div>
