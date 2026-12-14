@@ -383,13 +383,20 @@ async function cargarServicios() {
     const d = await r.json();
     if (!d.ok) throw new Error(d.error);
     const grid = document.getElementById('serviciosGrid');
-    grid.innerHTML = d.servicios.map(s => `
+    // Mantenimiento (13-dic-2026): si la API manda algo que no es lista, o un precio como
+    // texto ("150.00", así devuelve Postgres los numéricos), la página no se rompe.
+    const lista = Array.isArray(d.servicios) ? d.servicios : [];
+    if (!lista.length) {
+      grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1">Escríbenos por WhatsApp y te cotizamos tu reparación.</p>';
+      return;
+    }
+    grid.innerHTML = lista.map(s => `
       <div class="servicio-card">
         <span class="servicio-emoji">${esc(s.emoji)}</span>
         <div class="servicio-nombre">${esc(s.nombre)}</div>
         <p class="servicio-desc">${esc(s.descripcion)}</p>
-        ${s.precio_desde > 0
-          ? `<div class="servicio-precio">L.${s.precio_desde.toLocaleString()} <span>desde</span></div>`
+        ${Number(s.precio_desde) > 0
+          ? `<div class="servicio-precio">L.${Number(s.precio_desde).toLocaleString('es-HN')} <span>desde</span></div>`
           : `<div class="servicio-precio" style="color:var(--green)">Gratis <span>consulta</span></div>`}
         <a href="https://wa.me/50493323393?text=Hola%2C+quiero+cotizar%3A+${encodeURIComponent(s.nombre)}" target="_blank" class="btn-cotizar" rel="noopener">💬 Cotizar por WhatsApp</a>
       </div>
