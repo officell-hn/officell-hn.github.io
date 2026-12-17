@@ -626,7 +626,7 @@ function renderProductos() {
         <div class="producto-categoria">${escHtml(p.categoria_web || 'Producto')}</div>
         <a href="${hrefProducto}" style="display:block;color:inherit;text-decoration:none"><div class="producto-nombre">${escHtml(p.nombre)}</div></a>
         ${p.descripcion ? `<div class="producto-desc">${escHtml(p.descripcion)}</div>` : ''}
-        <div class="producto-precio">L.${parseFloat(p.precio).toLocaleString()} <span>HNL</span></div>
+        <div class="producto-precio">L.${parseFloat(p.precio||0).toLocaleString()} <span>HNL</span></div>
         <button class="btn-agregar" onclick="agregarPorId('${p.id}')" ${agotado ? 'disabled' : ''}>
           ${agotado ? 'Sin existencia — consultanos' : '🛒 Agregar al carrito'}
         </button>

@@ -109,3 +109,19 @@ origin/claude/jolly-noether-08ij1g   # PR #21 (mergeada 26-nov): "ciclo limpio +
                                      # emcupv ya presentes; main ademas tiene el fix multi-imagen
                                      # del home (03-dic) que esta rama no tiene. Nada que juntar;
                                      # mergearla regresaria index.html.
+
+# 17-dic-2026, revisada y descartada: rama del ciclo del 03-dic cuyo contenido YA
+# ESTA EN MAIN. Falso positivo clasico de squash-merge + clon shallow
+# (`git merge-tree HEAD rama` aborta con "refusing to merge unrelated histories",
+# el guardia no puede comparar el arbol y la lista en falso). Verificado:
+#  - CODIGO: su unico cambio es el parseo JSON multi-imagen de destacados del home
+#    (index.html). El bloque de `git show origin/main:index.html` es BYTE A BYTE
+#    identico al de la rama (mismo `let imgSrc...; try{JSON.parse(imgSrc)...}`).
+#  - BITACORA: el reporte 03-dic ya esta en main (MEJORAS_WEB.md ## 2026-12-03 y
+#    PROGRESO.md fila 2026-12-03). Nada unico que cherry-pickear.
+# Sin PRs abiertas (gh api .../pulls = 0).
+origin/claude/jolly-noether-gy02py   # Rev. 03-dic (PR ya mergeada): "arreglar fotos de destacados
+                                     # en el home". En main: index.html parsea imagen_url como
+                                     # arreglo JSON (imgSrc=arr[0]) en el bloque de destacados;
+                                     # identico a la rama. Reporte 03-dic ya en ambas bitacoras.
+                                     # Nada que juntar.
