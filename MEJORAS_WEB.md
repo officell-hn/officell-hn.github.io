@@ -3,7 +3,81 @@
 > 📌 **Pendientes de los tres proyectos:** `PENDIENTES.md` en el repo `officell-ia`
 > (https://github.com/officell-hn/officell-ia/blob/main/PENDIENTES.md) — fuente única.
 > Web no tiene pendientes abiertos: M1 y M2 quedaron cerrados el 13 y 17 de agosto.
-> Última revisión: 2026-12-10
+> Última revisión: 2026-12-17
+
+---
+
+## ✅ 2026-12-17 — Bug real: "L.NaN" en el precio de la vitrina pública si un producto llega sin precio
+
+**Revisión semanal.** Auditoría cruzada de los 7 archivos del alcance (`tienda.html`,
+`taller.html`, `seguimiento.html`, `index.html`, `admin-productos.html`,
+`admin-taller.html`, `admin-keyson.html`) + `config.js`. **1 bug real corregido** en
+las dos vitrinas públicas.
+
+### 🐞 Bug real corregido — `index.html` y `tienda.html` (precio sin guard → "L.NaN")
+
+Las dos páginas **públicas** que arman la tarjeta de producto renderizaban el precio
+con `parseFloat(p.precio).toLocaleString(...)` **sin fallback**. `parseFloat(undefined)`
+(o `null`) da `NaN`, y `NaN.toLocaleString()` devuelve la cadena **`"NaN"`**, así que un
+producto que llegara del backend sin la clave `precio` mostraba **`L.NaN`** justo en la
+cara que ve el cliente: la vitrina de destacados del home (`index.html`) y el catálogo
+(`tienda.html`). No rompe el render (no lanza), pero es texto roto en producción.
+
+- `index.html` (destacados del home): `parseFloat(p.precio)` → **`parseFloat(p.precio||0)`**.
+- `tienda.html` (catálogo): `parseFloat(p.precio)` → **`parseFloat(p.precio||0)`**.
+
+Es el mismo patrón defensivo que el resto del código ya usa en todos lados
+(`fmtNum(n)` hace `parseFloat(n||0)` en `admin-productos.html`; `pr.precio||0` en el
+detalle de pedidos; `parseFloat(o.precio||0)` en el taller). En la práctica el backend
+exige `precio>0` al crear (`guardarProducto()`), por eso no se había visto; el guard lo
+blinda contra un producto viejo/importado o una respuesta parcial. Los diamantes FF
+(`DIAMANTES_FF`) usan números literales, no necesitan guard. Verificado: `node --check`
+sobre los `<script>` inline de `index.html` y `tienda.html` (0 errores) y
+`node verificar_ramas.js` limpio (exit 0).
+
+### 🔎 Auditoría cruzada (sin otros hallazgos)
+
+- **Auth 100% JWT Bearer** en los tres paneles: `POST /admin/login` → `d.jwt` →
+  `sessionStorage oc_admin_jwt` → `Authorization: Bearer` vía `authHeaders()`.
+  **0 rastros de `x-admin-token`** en código (grep en todo el repo; solo aparece en
+  bitácoras como mecanismo ya eliminado). `apiFetch()` maneja `401` (alerta +
+  `doLogout()`) en productos/taller; keyson hace `logout()` en `401` en cada GET.
+  Cloudinary con preset **unsigned** (sin secretos en el cliente).
+- **Lecturas del backend guardadas antes de `.length`/`.map`/`.filter`** (`|| []` o
+  `Array.isArray(...)`) en los tres paneles (`d.productos||[]`, `d.pedidos||[]`,
+  `d.ordenes||[]`, `!Array.isArray(d.clientes)`, `!Array.isArray(d.mensajes)`) y en las
+  públicas (`Array.isArray(prodData.productos)`/`catData.categorias` en `tienda.html`,
+  `d.ok && Array.isArray(d.productos)` en `index.html`). El único `d.servicios.map` sin
+  guard previo (`taller.html`) queda dentro de `try/catch` y degrada sin romper.
+- **Texto del backend/usuario escapado con `esc()`/`escHtml()`** antes de `innerHTML`:
+  `m.mensaje` (keyson), `equipo`/`cliente_*`/`notas` (taller), `nombre`/`descripcion`/
+  `categoria_web` (productos, tienda), `estado_desc`/`notas` (taller, seguimiento). La
+  función canónica vive en `config.js` y escapa también `'`.
+- **0 referencias DOM rotas:** cruzados por script todos los `getElementById('…')`
+  estáticos contra los `id=` de cada archivo → todos resuelven (incluido el selector
+  `button[onclick="imprimirPlantilla()"]` de admin-taller, que existe en L.163).
+- **Todas las llamadas a `QRCode`** (tienda confirmación, seguimiento, recibos e
+  impresión del taller) con guard `typeof QRCode !== 'undefined'` + respaldo a
+  `api.qrserver.com`.
+
+### 🌿 Mantenimiento de `verificar_ramas.js` — 1 rama descartada
+
+El guardia avisaba en falso de **1 rama**: `origin/claude/jolly-noether-gy02py`
+(ciclo del **03-dic**, "arreglar fotos de destacados en el home"). Mismo falso
+positivo de siempre (squash-merge + clon shallow → `git merge-tree HEAD rama` aborta
+con "refusing to merge unrelated histories"). Verificado que **no aporta nada único**:
+su único cambio de código (parseo JSON multi-imagen de destacados del home en
+`index.html`) es **byte a byte idéntico** al de `main` (`git show origin/main:index.html`
+vs la rama), y su reporte 03-dic ya está en ambas bitácoras de `main` (MEJORAS_WEB.md
+`## 2026-12-03`, PROGRESO.md fila `2026-12-03`). Registrada en `ramas_descartadas.txt`
+→ guardia en verde (exit 0). **0 PRs abiertas** (`gh api .../pulls` = 0).
+
+### 📭 Nota: buzón no legible este ciclo
+
+El `COORDINACION_CLAUDE.md` del repo `officell-ia` **no se pudo leer** (igual que el
+ciclo pasado): el acceso GitHub de esta sesión está acotado a
+`officell-hn/officell-hn.github.io` y la llamada a `officell-ia` responde **403** sin
+`add_repo` disponible. Queda anotado para que Adonias lo revise desde Mac/PC/iPhone.
 
 ---
 
