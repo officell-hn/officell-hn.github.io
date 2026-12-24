@@ -3,7 +3,78 @@
 > 📌 **Pendientes de los tres proyectos:** `PENDIENTES.md` en el repo `officell-ia`
 > (https://github.com/officell-hn/officell-ia/blob/main/PENDIENTES.md) — fuente única.
 > Web no tiene pendientes abiertos: M1 y M2 quedaron cerrados el 13 y 17 de agosto.
-> Última revisión: 2026-12-17
+> Última revisión: 2026-12-24
+
+---
+
+## ✅ 2026-12-24 — Ciclo limpio: 0 bugs nuevos. Barrido completo de los 7 archivos + descarte de 1 rama stale
+
+**Revisión semanal.** Auditoría cruzada de los 7 archivos del alcance (`tienda.html`,
+`taller.html`, `seguimiento.html`, `index.html`, `admin-productos.html`,
+`admin-taller.html`, `admin-keyson.html`) + `config.js`. **Sin bugs que rompan
+funcionalidad, auth, el DOM, el CSS ni el escape.**
+
+### 🔎 Auditoría cruzada (sin hallazgos que arreglar)
+
+- **Auth 100% JWT Bearer** en los tres paneles: `POST /admin/login` → `d.jwt` →
+  `sessionStorage oc_admin_jwt` → `Authorization: Bearer` vía `authHeaders()`.
+  **0 rastros de `x-admin-token`** en código (grep en todo el repo; solo aparece en
+  bitácoras como mecanismo ya eliminado). `apiFetch()` maneja `401` (alerta +
+  `doLogout()`) en productos/taller; keyson hace `logout()` en `401` en cada GET.
+  Cloudinary con preset **unsigned** (sin secretos en el cliente).
+- **Lecturas del backend guardadas antes de `.length`/`.map`/`.filter`** (`|| []` o
+  `Array.isArray(...)`) en los tres paneles (`d.productos||[]`, `d.pedidos||[]`,
+  `d.ordenes||[]`, `!Array.isArray(d.clientes)`, `!Array.isArray(d.mensajes)`) y en las
+  públicas (`Array.isArray(prodData.productos)`/`catData.categorias` en `tienda.html`,
+  `d.ok && Array.isArray(d.productos)` en `index.html`, `Array.isArray(d.servicios)` y
+  `Array.isArray(g.piezas)` en `taller.html`). El único `.map` sin guard previo cuelga
+  dentro de `try/catch` y degrada sin romper.
+- **Texto del backend/usuario escapado con `esc()`/`escHtml()`** antes de `innerHTML`:
+  `m.mensaje` (keyson), `equipo`/`cliente_*`/`notas`/`estado`/`estado_desc` (taller y
+  seguimiento), `nombre`/`descripcion`/`categoria_web` e imágenes (`escHtml(u)`) en
+  productos y tienda. La función canónica vive en `config.js` y escapa también `'`.
+- **0 referencias DOM rotas:** cruzados los `getElementById('…')`/`querySelector('#…')`
+  estáticos contra los `id=` de cada archivo → todos resuelven (incluido el selector
+  `button[onclick="imprimirPlantilla()"]` de admin-taller, que existe en L.163).
+- **0 `var()` CSS sin resolver:** las usadas sin fallback existen en cada `:root`;
+  `--verde` (botón de subida de admin-productos) va con fallback `#00A74A`.
+- **Todas las llamadas a `QRCode`** (tienda confirmación, seguimiento, recibos e
+  impresión del taller) con guard `typeof QRCode !== 'undefined'` + respaldo a
+  `api.qrserver.com`.
+
+### 📝 Observación documentada (Media) — admin-taller oculta la columna de Acciones en móvil
+
+En `admin-taller.html` el media query `@media(max-width:768px){ thead th:nth-child(n+5),
+td:nth-child(n+5){display:none} }` oculta las columnas 5, 6 **y 7** (Estimado, Precio y
+**Acciones**). La columna Acciones (Ver / Estado / 🖨️ / Cancelar) **desaparece** en
+pantallas angostas, así que desde el iPhone no se puede abrir ni actualizar una orden
+—solo copiar el código tocando la celda—. No rompe el panel en la PC del negocio (que es
+donde más se usa) y podría ser intencional (vista de "vistazo rápido" en el teléfono),
+por eso **no se cambia este ciclo**: tocar el layout responsive es un cambio de
+presentación y conviene confirmarlo con Adonias antes. **A confirmar:** ¿querés poder
+actuar sobre las órdenes desde el teléfono? Si sí, la solución limpia es dejar visible
+la columna Acciones en móvil (o pasar a una vista de tarjetas) en vez de ocultarla.
+Prioridad **Media**.
+
+### 🌿 Mantenimiento de `verificar_ramas.js` — 1 rama descartada
+
+El guardia avisaba en falso de **1 rama**: `origin/claude/jolly-noether-vmpb3l`
+(ciclo del **10-dic**, "ciclo limpio, sin bugs nuevos"). Mismo falso positivo de siempre
+(squash-merge + clon shallow → `git merge-tree HEAD rama` aborta con "refusing to merge
+unrelated histories", el guardia no puede comparar el árbol y la lista como pendiente).
+Verificado que **no aporta nada único**: `git diff main...rama --name-only` muestra que
+**solo toca docs** (`MEJORAS_WEB.md`, `PROGRESO.md`, `ramas_descartadas.txt`), **ningún
+`.html`/`.js`**, y su contenido (el reporte 10-dic + el descarte de `08ij1g`) **ya está
+en main** (MEJORAS_WEB.md `## 2026-12-10` y PROGRESO.md fila `2026-12-10`). Registrada en
+`ramas_descartadas.txt` → el guardia vuelve a dar verde (exit 0). **0 PRs abiertas**
+(`gh api .../pulls` = 0).
+
+### ⚠️ Nota — buzón de coordinación no legible este ciclo
+
+El buzón `COORDINACION_CLAUDE.md` (repo `officell-ia`) **no se pudo leer**: ese repo está
+fuera del alcance de GitHub de la sesión (403) y no hay `add_repo` para pedirlo. Igual
+que en los ciclos 03/10/17-dic. Si había un mensaje nuevo para esta máquina, quedó sin
+leer — Adonias puede pegarlo acá si hace falta.
 
 ---
 

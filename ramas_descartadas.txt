@@ -125,3 +125,16 @@ origin/claude/jolly-noether-gy02py   # Rev. 03-dic (PR ya mergeada): "arreglar f
                                      # arreglo JSON (imgSrc=arr[0]) en el bloque de destacados;
                                      # identico a la rama. Reporte 03-dic ya en ambas bitacoras.
                                      # Nada que juntar.
+
+# 24-dic-2026, revisada y descartada: rama del ciclo del 10-dic (ciclo limpio) cuyo
+# contenido YA ESTA EN MAIN. Falso positivo clasico de squash-merge + clon shallow
+# (`git merge-tree HEAD rama` aborta con "refusing to merge unrelated histories", el
+# guardia no puede comparar el arbol y la lista en falso). Verificado:
+#  - `git diff main...rama --name-only` = SOLO docs (MEJORAS_WEB.md, PROGRESO.md,
+#    ramas_descartadas.txt). NINGUN .html/.js: no aporta codigo.
+#  - BITACORA: su reporte 10-dic ya esta en main (MEJORAS_WEB.md ## 2026-12-10 y
+#    PROGRESO.md fila 2026-12-10) y su descarte de `08ij1g` tambien. Nada unico.
+# Sin PRs abiertas (gh api .../pulls = 0).
+origin/claude/jolly-noether-vmpb3l   # Rev. 10-dic (ciclo limpio): "sin bugs nuevos". Solo docs,
+                                     # ningun cambio de codigo; reporte 10-dic ya en ambas
+                                     # bitacoras de main. Nada que juntar.
