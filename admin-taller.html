@@ -772,6 +772,8 @@ async function guardarOrden() {
 }
 
 // ── Cambiar estado ────────────────────────────────────────
+// La clave que se veía al abrir la orden: si no se tocó, no se manda (ver actualizarEstado).
+let claveAlAbrir = '';
 function abrirEditarEstado(id) {
   const o = ORDENES.find(x => x.id === id);
   if (!o) return;
@@ -791,7 +793,8 @@ function abrirEditarEstado(id) {
   document.getElementById('fPrecioEst').value       = o.precio || '';
   document.getElementById('fFechaEstEd').value      = o.fecha_estimada ? o.fecha_estimada.substring(0,10) : '';
   document.getElementById('fNotasEd').value         = (o.notas === 'Orden creada desde plantilla manual' ? '' : o.notas) || '';
-  document.getElementById('fClaveEd').value         = o.clave_equipo || '';
+  claveAlAbrir = o.clave_equipo || '';
+  document.getElementById('fClaveEd').value         = claveAlAbrir;
   document.getElementById('overlayEstado').classList.add('open');
 }
 function toggleAdelanto() {
@@ -843,10 +846,12 @@ async function actualizarEstado() {
     cliente_telefono: document.getElementById('fClienteTel').value.trim()||null,
     equipo:           equipoVal,
     problema:         document.getElementById('fProblemaEd').value.trim()||null,
-    tipo_servicio:    document.getElementById('fTipoServicioEd').value||null,
-    // Vacía = borrarla. Al entregar o cancelar la vacía la base sola.
-    clave_equipo:     document.getElementById('fClaveEd').value.trim()
+    tipo_servicio:    document.getElementById('fTipoServicioEd').value||null
   };
+  // Solo si la cambiaron aquí: JIMMY pudo anotarla después de cargar esta página, y
+  // mandar la casilla vacía la borraría. Vacía a propósito = borrarla.
+  const claveNueva = document.getElementById('fClaveEd').value.trim();
+  if (claveNueva !== claveAlAbrir) body.clave_equipo = claveNueva;
   try {
     const r = await apiFetch(`${API}/taller/orden/${ordenActualId}`, {
       method: 'PUT',
