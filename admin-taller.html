@@ -294,10 +294,14 @@ td{padding:0.85rem 1rem;font-size:0.9rem;vertical-align:middle}
         <label>Fecha estimada entrega</label>
         <input type="date" id="fFechaEst">
       </div>
+      <div class="form-group">
+        <label>🔐 Clave del equipo</label>
+        <input type="text" id="fClave" placeholder="PIN, contraseña o patrón" maxlength="100" autocomplete="off" title="Se borra sola al entregar o cancelar. No sale en el recibo ni la ve el cliente.">
+      </div>
     </div>
     <div class="form-group">
       <label>Notas internas</label>
-      <textarea id="fNotas" placeholder="Notas para el técnico..."></textarea>
+      <textarea id="fNotas" placeholder="Salen en el recibo impreso. No anote aquí la clave del equipo."></textarea>
     </div>
     <div class="modal-footer">
       <button class="btn-cancel" onclick="cerrarModalOrden()">Cancelar</button>
@@ -386,8 +390,13 @@ td{padding:0.85rem 1rem;font-size:0.9rem;vertical-align:middle}
       </div>
     </div>
     <div class="form-group">
+      <label>🔐 Clave del equipo</label>
+      <input type="text" id="fClaveEd" placeholder="PIN, contraseña o patrón" maxlength="100" autocomplete="off">
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:0.25rem">Se borra sola al entregar o cancelar. No sale en el recibo ni la ve el cliente.</div>
+    </div>
+    <div class="form-group">
       <label>Notas</label>
-      <textarea id="fNotasEd" placeholder="Notas para el cliente..."></textarea>
+      <textarea id="fNotasEd" placeholder="Salen en el recibo impreso. No anote aquí la clave del equipo."></textarea>
     </div>
 
     <!-- PAGO ADELANTADO -->
@@ -713,7 +722,7 @@ function abrirNuevaOrden() {
   ordenActualId = null;
   document.getElementById('modalOrdenTitle').textContent = 'Nueva Orden';
   document.getElementById('btnGuardarOrden').textContent = 'Crear Orden';
-  ['fCliente','fTel','fEquipo','fProblema','fNotas','fPrecio'].forEach(id => {
+  ['fCliente','fTel','fEquipo','fProblema','fNotas','fPrecio','fClave'].forEach(id => {
     const el = document.getElementById(id);
     el.value = '';
   });
@@ -739,7 +748,8 @@ async function guardarOrden() {
     problema:        document.getElementById('fProblema').value.trim(),
     precio:          parseFloat(document.getElementById('fPrecio').value)||0,
     fecha_estimada:  document.getElementById('fFechaEst').value||null,
-    notas:           document.getElementById('fNotas').value.trim()
+    notas:           document.getElementById('fNotas').value.trim(),
+    clave_equipo:    document.getElementById('fClave').value.trim()
   };
   try {
     const r = await apiFetch(`${API}/taller/orden`, {
@@ -751,6 +761,7 @@ async function guardarOrden() {
     if (!d.ok) throw new Error(d.error);
     cerrarModalOrden();
     alert(`Orden creada!\nCódigo: ${d.codigo_seguimiento}\n\n📋 Copia este código para el cliente.`);
+    if (d.aviso_clave) alert('🔐 ' + d.aviso_clave);
     await cargarOrdenes();
   } catch(e) {
     alert('Error al crear orden: ' + e.message);
@@ -780,6 +791,7 @@ function abrirEditarEstado(id) {
   document.getElementById('fPrecioEst').value       = o.precio || '';
   document.getElementById('fFechaEstEd').value      = o.fecha_estimada ? o.fecha_estimada.substring(0,10) : '';
   document.getElementById('fNotasEd').value         = (o.notas === 'Orden creada desde plantilla manual' ? '' : o.notas) || '';
+  document.getElementById('fClaveEd').value         = o.clave_equipo || '';
   document.getElementById('overlayEstado').classList.add('open');
 }
 function toggleAdelanto() {
@@ -831,7 +843,9 @@ async function actualizarEstado() {
     cliente_telefono: document.getElementById('fClienteTel').value.trim()||null,
     equipo:           equipoVal,
     problema:         document.getElementById('fProblemaEd').value.trim()||null,
-    tipo_servicio:    document.getElementById('fTipoServicioEd').value||null
+    tipo_servicio:    document.getElementById('fTipoServicioEd').value||null,
+    // Vacía = borrarla. Al entregar o cancelar la vacía la base sola.
+    clave_equipo:     document.getElementById('fClaveEd').value.trim()
   };
   try {
     const r = await apiFetch(`${API}/taller/orden/${ordenActualId}`, {
@@ -841,6 +855,7 @@ async function actualizarEstado() {
     });
     const d = await r.json();
     if (!d.ok) throw new Error(d.error);
+    if (d.aviso_clave) alert('🔐 ' + d.aviso_clave);
 
     // Si hay pago adelantado, registrar la venta en el backend
     if (pagoAdelantado && montoAdelanto > 0) {
@@ -901,6 +916,7 @@ function verDetalle(id) {
     <div class="detail-row"><span class="detail-label">Tipo servicio</span><span class="detail-value">${esc(o.tipo_servicio||'—')}</span></div>
     <div class="detail-row"><span class="detail-label">Problema</span><span class="detail-value">${esc(o.problema||'—')}</span></div>
     <div class="detail-row"><span class="detail-label">Diagnóstico</span><span class="detail-value">${esc(o.diagnostico||'—')}</span></div>
+    ${o.clave_equipo ? `<div class="detail-row"><span class="detail-label">🔐 Clave del equipo</span><span class="detail-value">${esc(o.clave_equipo)}</span></div>` : ''}
     <div class="detail-row"><span class="detail-label">Precio</span><span class="detail-value" style="color:var(--green);font-weight:700">L.${parseFloat(o.precio||0).toLocaleString()}</span></div>
     <div class="detail-row"><span class="detail-label">Fecha entrada</span><span class="detail-value">${o.fecha_entrada||'—'}</span></div>
     <div class="detail-row"><span class="detail-label">Fecha estimada</span><span class="detail-value">${o.fecha_estimada||'—'}</span></div>
