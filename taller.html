@@ -310,7 +310,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:3rem
 <!-- CONTENIDO SEO -->
 <section style="max-width:780px;margin:0 auto;padding:3rem 1.5rem 1rem">
   <h2 style="font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:1rem">Reparación de celulares en Danlí, Honduras</h2>
-  <p style="color:var(--muted);margin-bottom:1rem;line-height:1.7">En el taller de OFFICELL reparamos celulares y computadoras de todas las marcas: iPhone, Samsung, Xiaomi, Motorola, Huawei y más. Los servicios más solicitados son el cambio de pantalla, el reemplazo de batería, la reparación del conector de carga, la liberación por operadora y la eliminación de virus. Cada reparación incluye diagnóstico gratuito y garantía.</p>
+  <p style="color:var(--muted);margin-bottom:1rem;line-height:1.7">En el taller de OFFICELL reparamos celulares y computadoras de todas las marcas: iPhone, Samsung, Xiaomi, Motorola, Huawei y más. Los servicios más solicitados son el cambio de pantalla, el reemplazo de batería, la reparación del conector de carga, la liberación por operadora y la eliminación de virus. El diagnóstico es gratis, y el repuesto que se cambia lleva 1 semana de garantía.</p>
   <p style="color:var(--muted);line-height:1.7">Cuando dejas tu equipo recibes un código <code>OFF-MMDD-XXX</code> para seguir el estado de la reparación en línea, en tiempo real, sin tener que llamar. La mayoría de las reparaciones se entregan el mismo día. Si estás fuera de Danlí, coordinamos la recepción y devolución de tu equipo por encomienda a cualquier parte de Honduras.</p>
 </section>
 
@@ -366,6 +366,8 @@ function garantiaHTML(g){
     cuerpo = g.piezas.map(p => p.vigente
       ? `✅ <b>${esc(p.nombre)}</b>: en garantía hasta el <b>${esc(p.hasta)}</b> (${esc(String(p.dias))} días)`
       : `⌛ <b>${esc(p.nombre)}</b>: la garantía venció el ${esc(p.hasta)}`).join('<br>');
+  } else if(g.estado === 'sin_garantia' || g.estado === 'limpieza'){
+    cuerpo = 'No se cambió ninguna pieza, por eso no lleva garantía. Si volvió a fallar, escríbenos por WhatsApp y lo revisamos.';
   } else {
     cuerpo = 'Consulta la garantía de esta reparación por WhatsApp.';
   }

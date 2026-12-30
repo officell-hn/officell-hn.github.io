@@ -1054,8 +1054,8 @@ async function imprimirPlantilla() {
 
           <div class="pie">
             <div class="pie-texto">
-              <strong>Términos y Condiciones:</strong> Garantía según tipo de servicio
-              (pantallas: 30 días · baterías: 90 días · software: 15 días).
+              <strong>Términos y Condiciones:</strong> Garantía de 1 semana desde la entrega,
+              solo sobre el repuesto que se cambió. No cubre golpes, agua ni equipos abiertos por otro técnico.
               El equipo debe retirarse dentro de los 30 días siguientes a que esté listo.
               Pasado este plazo, OFFICELL no se responsabiliza por el equipo.<br><br>
               Código de seguimiento: <strong>${codigo_seguimiento}</strong>
@@ -1160,7 +1160,7 @@ function imprimir(id, formato) {
           <tr><th>Estado</th><td colspan="3"><strong>${esc(badgeLabelText(o.estado))}</strong></td></tr>
           ${o.notas ? `<tr><th>Notas</th><td colspan="3">${esc(o.notas)}</td></tr>` : ''}
         </table>
-        <div class="terms"><strong>Términos y Condiciones:</strong> Garantía según tipo de servicio (pantallas: 30 días, baterías: 90 días, software: 15 días). El equipo debe ser retirado dentro de los 30 días posteriores a que esté listo. Pasado este plazo, OFFICELL no se responsabiliza por el equipo.</div>
+        <div class="terms"><strong>Términos y Condiciones:</strong> Garantía de 1 semana desde la entrega, solo sobre el repuesto que se cambió. No cubre golpes, agua ni equipos abiertos por otro técnico. El equipo debe ser retirado dentro de los 30 días posteriores a que esté listo. Pasado este plazo, OFFICELL no se responsabiliza por el equipo.</div>
         <div class="qr"><img src="${qrDataUrl}"><div class="qr-lbl">Escanea para ver el estado de tu reparación</div></div>
         <div class="foot">officell-hn.github.io/taller.html · Código: <strong>${codigo}</strong></div>
       `;
