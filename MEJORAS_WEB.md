@@ -3,7 +3,87 @@
 > 📌 **Pendientes de los tres proyectos:** `PENDIENTES.md` en el repo `officell-ia`
 > (https://github.com/officell-hn/officell-ia/blob/main/PENDIENTES.md) — fuente única.
 > Web no tiene pendientes abiertos: M1 y M2 quedaron cerrados el 13 y 17 de agosto.
-> Última revisión: 2026-12-24
+> Última revisión: 2026-12-31
+
+---
+
+## ✅ 2026-12-31 — Ciclo limpio: 0 bugs nuevos. Barrido completo de los 7 archivos + descarte de 1 rama stale (habría regresado la garantía)
+
+**Revisión semanal.** Auditoría cruzada de los 7 archivos del alcance (`tienda.html`,
+`taller.html`, `seguimiento.html`, `index.html`, `admin-productos.html`,
+`admin-taller.html`, `admin-keyson.html`) + `config.js`. **Sin bugs que rompan
+funcionalidad, auth, el DOM, el CSS ni el escape.**
+
+### 🔎 Auditoría cruzada (sin hallazgos que arreglar)
+
+- **Auth 100% JWT Bearer** en los tres paneles: `POST /admin/login` → `d.jwt` →
+  `sessionStorage oc_admin_jwt` → `Authorization: Bearer` vía `authHeaders()`.
+  **0 rastros de `x-admin-token`** en código (grep en todo el repo; solo aparece en
+  bitácoras como mecanismo ya eliminado). `apiFetch()` maneja `401` (alerta +
+  `doLogout()`) en productos/taller; keyson hace `logout()` en `401` en cada GET.
+  Cloudinary con preset **unsigned** (sin secretos en el cliente).
+- **Lecturas del backend guardadas antes de `.length`/`.map`/`.filter`** (`|| []` o
+  `Array.isArray(...)`) en los tres paneles (`d.productos||[]`, `d.pedidos||[]`,
+  `d.ordenes||[]`, `!Array.isArray(d.clientes)`, `!Array.isArray(d.mensajes)`) y en las
+  públicas (`Array.isArray(prodData.productos)`/`catData.categorias` en `tienda.html`,
+  `d.ok && Array.isArray(d.productos)` en `index.html`, `Array.isArray(d.servicios)` y
+  `Array.isArray(g.piezas)` en `taller.html`).
+- **Texto del backend/usuario escapado con `esc()`/`escHtml()`** antes de `innerHTML`:
+  `m.mensaje` (keyson); `equipo`/`cliente_*`/`notas`/`estado`/`estado_desc` (taller y
+  seguimiento); `nombre`/`descripcion`/`categoria_web` e imágenes (`escHtml(u)`) en
+  productos y tienda. La función canónica vive en `config.js` y escapa también `'`.
+- **0 referencias DOM rotas:** cruzados por script todos los `getElementById('…')`/
+  `querySelector('#…')` estáticos contra los `id=` de cada archivo → **todos resuelven**
+  (productos, taller, keyson, tienda y públicas; incluido el `pago-paypal`/`pago-banco`/
+  `pago-whatsapp` de la caja, que casa con lo que pasa `mostrarPago('paypal'|'banco'|
+  'whatsapp')`, y el `button[onclick="imprimirPlantilla()"]` de admin-taller).
+- **0 `var()` CSS sin resolver:** las usadas sin fallback existen en cada `:root`;
+  `--verde` (botón de subida de admin-productos) va con fallback `#00A74A`.
+- **Todas las llamadas a `QRCode`** (tienda confirmación, seguimiento, recibos e
+  impresión del taller) con guard `typeof QRCode !== 'undefined'` + respaldo a
+  `api.qrserver.com`.
+- **Sintaxis:** `node --check` sobre los 11 bloques `<script>` inline de los 7 archivos
+  (excluyendo `src=` externos y los `application/ld+json`) → **0 errores**.
+
+### 🧹 `verificar_ramas.js` — descartada 1 rama stale que HABRÍA REGRESADO la garantía
+
+El guardia avisó de `origin/claude/jolly-noether-2q7ul5` (ciclo 17-dic, "la vitrina no
+muestra L.NaN si falta el precio"). Falso positivo clásico de squash-merge + clon shallow.
+Verificado con diff **de dos puntos** (`git diff origin/main origin/claude/...2q7ul5`):
+
+- **CÓDIGO ya en main:** su único aporte era `parseFloat(p.precio)` → `parseFloat(p.precio||0)`
+  en `index.html` y `tienda.html`. Ambos archivos de main **ya traen `||0`** (L.651 y L.629);
+  el diff de dos puntos no muestra diferencia en esas líneas. Nada que cherry-pickear.
+- **⚠️ Mergearla REGRESARÍA la garantía:** el diff de dos puntos revela que el `index.html`
+  de la rama tiene el texto **viejo** de garantía ("30 días" / "15 Días de garantía"),
+  mientras main ya dice **"1 semana"** (commit `a959151`, posterior a la rama: la política real
+  es 1 semana sobre la pieza que se cambia). Mergear la rama entera pisaría esa corrección
+  en el home. Por eso **nunca** se mergea una rama entera cuando lo único útil ya está en main.
+- **BITÁCORA:** el reporte 17-dic ya está en main (`PROGRESO.md` fila 2026-12-17). Nada único.
+
+Registrada en `ramas_descartadas.txt`. **0 PRs abiertas** (`gh api .../pulls` = 0).
+
+### 📝 Observaciones documentadas (no se tocan este ciclo)
+
+- **(Media, heredada del 24-dic) admin-taller oculta la columna de Acciones en móvil.**
+  El media query `@media(max-width:768px){ thead th:nth-child(n+5), td:nth-child(n+5)
+  {display:none} }` oculta las columnas 5, 6 **y 7** (Estimado, Precio y **Acciones**).
+  En `≤768px` la columna Acciones (Ver / Estado / 🖨️ / ✕) desaparece, así que desde el
+  iPhone **no se puede abrir ni actualizar una orden** — solo copiar el código. Dado que
+  Adonias trabaja también desde el iPhone (CLAUDE.md), esto limita un flujo real.
+  **NO se cambia este ciclo:** el ciclo del 24-dic lo marcó "a confirmar con Adonias antes
+  de tocarlo" (posiblemente intencional, vista "vistazo rápido"), y el buzón `officell-ia`
+  sigue fuera de alcance (403), así que no hay forma de confirmar. Es una decisión de
+  layout/UX, no un crash ni JS roto. **Pregunta abierta para Adonias:** ¿querés poder
+  abrir/actualizar órdenes desde el teléfono? Si sí, el arreglo mínimo es ocultar solo
+  Estimado+Precio (columnas 5 y 6) y **mantener Acciones** en móvil.
+- **(Baja, nueva) `i.id.startsWith('ff-')` asume que el id es string.** En `tienda.html`
+  (`abrirCheckout()` L.823 y `confirmarPedido()` L.903) se detectan los diamantes Free Fire
+  con `carrito.some(i => i.id && i.id.startsWith('ff-'))`. Si un producto del backend llegara
+  con `id` **numérico**, `i.id.startsWith` no existe y lanzaría `TypeError`, bloqueando la
+  caja. **Hoy NO ocurre** (los ids del backend son strings/UUID; la caja funciona en
+  producción), por eso es Baja y no se toca. Blindaje trivial si algún día hiciera falta:
+  `String(i.id).startsWith('ff-')`.
 
 ---
 
