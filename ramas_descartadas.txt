@@ -138,3 +138,24 @@ origin/claude/jolly-noether-gy02py   # Rev. 03-dic (PR ya mergeada): "arreglar f
 origin/claude/jolly-noether-vmpb3l   # Rev. 10-dic (ciclo limpio): "sin bugs nuevos". Solo docs,
                                      # ningun cambio de codigo; reporte 10-dic ya en ambas
                                      # bitacoras de main. Nada que juntar.
+
+# 31-dic-2026, revisada y descartada: rama del ciclo del 17-dic ("la vitrina no muestra
+# L.NaN si falta el precio") cuyo contenido util YA ESTA EN MAIN, y que ademas
+# REGRESARIA la garantia del home si se mergeara entera. Falso positivo clasico de
+# squash-merge + clon shallow (`git merge-tree HEAD rama` aborta con "refusing to merge
+# unrelated histories", el guardia no puede comparar el arbol y la lista en falso).
+# Verificado con diff de DOS PUNTOS (`git diff origin/main origin/claude/...2q7ul5`):
+#  - CODIGO: su unico aporte era parseFloat(p.precio) -> parseFloat(p.precio||0) en
+#    index.html y tienda.html. Main YA trae ||0 en ambos (index L.651, tienda L.629);
+#    el diff de dos puntos no muestra diferencia en esas lineas. Nada que cherry-pickear.
+#  - OJO - REGRESION: el index.html de la rama tiene el texto VIEJO de garantia
+#    ("30 dias"/"15 Dias de garantia"), y main ya dice "1 semana" (commit a959151,
+#    posterior a la rama; la politica real es 1 semana sobre la pieza). Mergear la rama
+#    entera pisaria esa correccion en el home. Por eso solo se descarta, NO se mergea.
+#  - BITACORA: el reporte 17-dic ya esta en main (PROGRESO.md fila 2026-12-17). Nada unico.
+# Sin PRs abiertas (gh api .../pulls = 0).
+origin/claude/jolly-noether-2q7ul5   # Rev. 17-dic (PR ya mergeada por squash): "L.NaN en la
+                                     # vitrina". Su fix (parseFloat(p.precio||0)) ya esta en main;
+                                     # su index.html trae la garantia vieja (30/15 dias) y main ya
+                                     # dice "1 semana" -> mergearla regresaria el home. Nada que
+                                     # juntar; solo se descarta.
